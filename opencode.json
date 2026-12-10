@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "gml-site": {
+        "type": "remote",
+        "url": "http://localhost:4321/_emdash/api/mcp"
+      }
+    }
+  }
+}

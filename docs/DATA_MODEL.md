@@ -41,6 +41,8 @@ Lifecycle values: `spark`, `concept`, `experimenting`, `building`, `released`, `
 
 The single native relation `experiment_entries` joins `experiments` (parent) to `entries` (child) with `maxParentsPerChild: 1` and unlimited children. Both sides are bound: `experiment` on entries (child side, one parent) and `entries` on experiments (parent side, many children). Native IDs, status and timestamps are used directly; no duplicated project copies.
 
+Draft-state note (EmDash 1.7.1): while records are drafts, each record's draft revision keeps its own `_references` snapshot, so the two sides are temporarily stored twice. The published/live state is a single authoritative edge row in `_emdash_content_references`. An admin edit on one side normally updates both snapshots, but a removal on the child was observed **not** to propagate to the parent draft revision; verify the opposite side after any draft-side relation edit and reconcile in the admin before publishing. Native MCP cannot set relation fields at all, so agents must use the admin fallback. See `reports/PHASE_2_REPORT.md`.
+
 ## Access and relationship policy
 
 Native `draft` / `scheduled` / `published` status is an **additional** safeguard, not the privacy control. Project access is `public`, `private` or `restricted`; default private, unknown or missing values deny.
