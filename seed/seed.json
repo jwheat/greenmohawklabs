@@ -64,6 +64,122 @@
 					"searchable": true
 				}
 			]
+		},
+		{
+			"slug": "experiments",
+			"label": "Experiments",
+			"labelSingular": "Experiment",
+			"urlPattern": "/experiments/{slug}",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "Title", "type": "string", "required": true },
+				{ "slug": "experiment_number", "label": "Experiment Number", "type": "integer", "required": true, "unique": true },
+				{ "slug": "tagline", "label": "Tagline", "type": "string" },
+				{ "slug": "tagline_public_safe", "label": "Tagline is public-safe", "type": "boolean", "defaultValue": false },
+				{ "slug": "summary", "label": "Summary", "type": "text" },
+				{ "slug": "description", "label": "Description", "type": "portableText" },
+				{ "slug": "cover_image", "label": "Cover Image", "type": "image" },
+				{
+					"slug": "lifecycle",
+					"label": "Lifecycle",
+					"type": "select",
+					"required": true,
+					"defaultValue": "spark",
+					"validation": {
+						"options": ["spark", "concept", "experimenting", "building", "released", "dormant", "failed_successfully"]
+					}
+				},
+				{
+					"slug": "access",
+					"label": "Access",
+					"type": "select",
+					"required": true,
+					"indexed": true,
+					"defaultValue": "private",
+					"validation": { "options": ["public", "private", "restricted"] }
+				},
+				{ "slug": "repository_url", "label": "Repository URL", "type": "url" },
+				{ "slug": "live_url", "label": "Live URL", "type": "url" },
+				{ "slug": "featured", "label": "Featured", "type": "boolean", "defaultValue": false },
+				{ "slug": "started_on", "label": "Started On", "type": "datetime" },
+				{
+					"slug": "entries",
+					"label": "Entries",
+					"type": "reference",
+					"validation": {
+						"relation": "experiment_entries",
+						"relationSide": "parent",
+						"targetCollection": "entries",
+						"multiple": true
+					}
+				}
+			]
+		},
+		{
+			"slug": "entries",
+			"label": "Entries",
+			"labelSingular": "Entry",
+			"urlPattern": "/entries/{slug}",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "Title", "type": "string" },
+				{
+					"slug": "experiment",
+					"label": "Experiment",
+					"type": "reference",
+					"validation": {
+						"relation": "experiment_entries",
+						"relationSide": "child",
+						"targetCollection": "experiments",
+						"multiple": false
+					}
+				},
+				{
+					"slug": "association_type",
+					"label": "Association Type",
+					"type": "select",
+					"required": true,
+					"defaultValue": "standalone",
+					"validation": { "options": ["standalone", "experiment"] }
+				},
+				{
+					"slug": "entry_type",
+					"label": "Entry Type",
+					"type": "select",
+					"required": true,
+					"defaultValue": "lab_log",
+					"validation": {
+						"options": ["lab_log", "eureka", "concept", "tutorial", "case_study", "architecture", "release", "retrospective"]
+					}
+				},
+				{ "slug": "content", "label": "Content", "type": "portableText" },
+				{ "slug": "summary", "label": "Summary", "type": "text" },
+				{ "slug": "cover_image", "label": "Cover Image", "type": "image" },
+				{
+					"slug": "access",
+					"label": "Access",
+					"type": "select",
+					"required": true,
+					"indexed": true,
+					"defaultValue": "private",
+					"validation": { "options": ["public", "private", "restricted"] }
+				},
+				{ "slug": "featured", "label": "Featured", "type": "boolean", "defaultValue": false },
+				{ "slug": "entry_date", "label": "Entry Date", "type": "datetime" }
+			]
+		}
+	],
+	"relations": [
+		{
+			"slug": "experiment_entries",
+			"parentCollection": "experiments",
+			"childCollection": "entries",
+			"parentLabel": "Experiment",
+			"parentLabelSingular": "Experiment",
+			"childLabel": "Entries",
+			"childLabelSingular": "Entry",
+			"maxChildrenPerParent": null,
+			"maxParentsPerChild": 1
 		}
 	],
 	"taxonomies": [
@@ -89,7 +205,7 @@
 			"label": "Tags",
 			"labelSingular": "Tag",
 			"hierarchical": false,
-			"collections": ["posts"],
+			"collections": ["posts", "entries"],
 			"terms": [
 				{
 					"slug": "starter",
@@ -100,6 +216,14 @@
 					"label": "Example"
 				}
 			]
+		},
+		{
+			"name": "technologies",
+			"label": "Technologies",
+			"labelSingular": "Technology",
+			"hierarchical": false,
+			"collections": ["experiments"],
+			"terms": []
 		}
 	],
 	"menus": [

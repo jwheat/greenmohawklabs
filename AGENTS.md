@@ -1,6 +1,6 @@
 # Agent instructions
 
-Read PRODUCT.md, DESIGN.md, ARCHITECTURE.md, DATA_MODEL.md, IMPLEMENTATION_PLAN.md and PROGRESS.md before work. HANDOFF_PROMPT.md is the reusable session entry point. Treat installed code and version-specific docs as technical evidence; planning docs describe intent, not guaranteed APIs.
+Read PRODUCT.md, DESIGN.md, ARCHITECTURE.md, DATA_MODEL.md, IMPLEMENTATION_PLAN.md and PROGRESS.md before work. HANDOFF_PROMPT.md is the reusable session entry point. Phase 0 evidence is in PHASE_0_REVIEW.md; operator-approved Phase 1 decisions are in PHASE_1_DECISIONS.md (these supersede conflicting earlier proposals). Treat installed code and version-specific docs as technical evidence; planning docs describe intent, not guaranteed APIs.
 
 Start with Phase 0 unless PROGRESS.md establishes a later approved task. Inspect git status and existing files; preserve user changes. Prefer native EmDash capabilities and minimal dependencies. Do not replace CMS, introduce Forge, rewrite admin or expand scope without approval. Keep code typed, accessible, maintainable and tested. Follow existing project conventions. Never invent CLI commands or APIs; verify help/types/docs first.
 

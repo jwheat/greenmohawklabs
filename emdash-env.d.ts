@@ -3,7 +3,53 @@
 
 /// <reference types="emdash/locals" />
 
-import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
+import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock, ReferencePage } from "emdash";
+
+export interface Entry {
+  id: string;
+  slug: string | null;
+  status: string;
+  title?: string;
+  association_type: "standalone" | "experiment";
+  entry_type: "lab_log" | "eureka" | "concept" | "tutorial" | "case_study" | "architecture" | "release" | "retrospective";
+  content?: PortableTextBlock[];
+  summary?: string;
+  cover_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  access: "public" | "private" | "restricted";
+  featured?: boolean;
+  entry_date?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Experiment {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  experiment_number: number;
+  tagline?: string;
+  tagline_public_safe?: boolean;
+  summary?: string;
+  description?: PortableTextBlock[];
+  cover_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  lifecycle: "spark" | "concept" | "experimenting" | "building" | "released" | "dormant" | "failed_successfully";
+  access: "public" | "private" | "restricted";
+  repository_url?: string;
+  live_url?: string;
+  featured?: boolean;
+  started_on?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
 
 export interface Page {
   id: string;
@@ -35,9 +81,23 @@ export interface Post {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface EntryReferences {
+  experiment: ReferencePage<Experiment>;
+}
+
+export interface ExperimentReferences {
+  entries: ReferencePage<Entry>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
+    entries: Entry;
+    experiments: Experiment;
     pages: Page;
     posts: Post;
+  }
+  interface EmDashCollectionReferences {
+    entries: EntryReferences;
+    experiments: ExperimentReferences;
   }
 }

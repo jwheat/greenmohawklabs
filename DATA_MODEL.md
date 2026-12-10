@@ -1,58 +1,75 @@
 # Logical content model
 
-This is a proposed logical schema, not a claim about exact EmDash field names or types. Map to native fields where possible; document deviations. Use stable machine values and human labels. Native IDs, slug, publication state, timestamps and revision history should not be duplicated unnecessarily.
+This is the logical content model mapped to EmDash v1.7.1 native fields, reconciled with the operator-approved Phase 1 decisions in `PHASE_1_DECISIONS.md`. Native IDs, slug, publication state, timestamps and revision history are not duplicated. `access` and `association_type` are project-owned fields because native publication status and native reference resolution cannot express project privacy. The canonical schema source is `seed/seed.json`.
 
-## Experiments (experiments)
-| Field | Logical type | Required/default |
+## Experiments (`experiments`)
+
+| Field | Native type | Required / default |
 |---|---|---|
-| title | text | required |
-| slug | native slug | required, unique |
-| experiment_number | nonnegative integer | required, unique; 0 valid; display EXP-000 |
-| tagline | text | optional |
-| summary | text | required for public release |
-| description | rich text | optional |
-| cover_image | media | optional |
-| lifecycle | enum | spark |
-| visibility | enum | private |
-| technologies | taxonomy or list | optional |
-| repository_url | URL | optional |
-| live_url | URL | optional |
-| featured | boolean | false |
-| started_on | date | default today if supported |
+| title | `string` | required |
+| slug | native slug | unique; generated from title |
+| experiment_number | `integer` | required, unique; 0 valid; display `EXP-000` |
+| tagline | `string` | optional; used in restricted metadata only if explicitly public-safe |
+| summary | `text` | required for public release |
+| description | `portableText` | optional |
+| cover_image | `image` | optional; public-safe media only |
+| lifecycle | `select` | `spark` |
+| access | `select` | `public` / `private` / `restricted`; default `private`, indexed |
+| technologies | native taxonomy bound to `experiments` | optional |
+| repository_url, live_url | `url` | optional |
+| featured | `boolean` | default false |
+| started_on | `datetime` | no dynamic default; set explicitly (static default only) |
 
-Lifecycle: spark, concept, experimenting, building, released, dormant, failed_successfully. No forced transitions. Number allocation must avoid collisions; manual unique number acceptable initially. Visibility: private/public, independent of native draft/scheduled/published state.
+Lifecycle values: `spark`, `concept`, `experimenting`, `building`, `released`, `dormant`, `failed_successfully`. No forced transitions. Number allocation avoids collisions; manual unique number is acceptable initially.
 
-## Entries (entries)
-| Field | Logical type | Required/default |
+## Entries (`entries`)
+
+| Field | Native type | Required / default |
 |---|---|---|
-| title | text | optional if native permits |
-| slug | native slug | unique; generated if possible |
-| experiment | relationship | optional; one experiment per entry |
-| entry_type | enum | lab_log |
-| content | rich text | required for publication |
-| summary | text | optional |
-| cover_image | media | optional |
-| visibility | enum | private |
-| tags | native taxonomy | optional |
-| featured | boolean | false |
-| entry_date | datetime | default now |
+| title | `string` | optional in draft; a neutral `Lab Log — YYYY-MM-DD HH:mm` title/slug is generated before publishing a titleless observation |
+| slug | native slug | unique; generated from title or neutral fallback |
+| experiment | native `reference` bound to the `experiment_entries` relation, child side | optional; `maxParentsPerChild: 1` |
+| association_type | `select` | `standalone` / `experiment`; default `standalone` |
+| entry_type | `select` | `lab_log`, `eureka`, `concept`, `tutorial`, `case_study`, `architecture`, `release`, `retrospective` |
+| content | `portableText` | required for public publication |
+| summary | `text` | optional |
+| cover_image | `image` | optional; public-safe media only |
+| access | `select` | `public` / `private` / `restricted`; default `private`, indexed |
+| tags | native taxonomy bound to `entries` | optional |
+| featured | `boolean` | default false |
+| entry_date | `datetime` | retained for backdated observations; no dynamic default, set explicitly |
 
-Types: lab_log, eureka, concept, tutorial, case_study, architecture, release, retrospective. If title required, use a generated neutral title such as Lab Log — YYYY-MM-DD HH:mm, with unique slug. Capture should require minimal typing; permit incomplete drafts where CMS allows. Store timestamps consistently; display readable local dates. One experiment has many entries. Standalone entries allowed. Prevent dangling relationships; prefer restricting deletion or explicit reassignment rather than silently making children public.
+The single native relation `experiment_entries` joins `experiments` (parent) to `entries` (child) with `maxParentsPerChild: 1` and unlimited children. Both sides are bound: `experiment` on entries (child side, one parent) and `entries` on experiments (parent side, many children). Native IDs, status and timestamps are used directly; no duplicated project copies.
 
-## Public visibility policy
-Experiment visible iff native state is published and visibility is public. Entry visible iff native state is published, visibility is public, and either no parent is assigned or parent is publicly visible. A broken reference is not equivalent to no parent. Scheduled items remain hidden until native publication occurs. Unknown values deny access. Featured status never overrides privacy.
+## Access and relationship policy
 
-| Parent | Entry state | Entry visibility | Public? |
-|---|---|---|---|
-| none | published | public | yes |
-| public + published | published | public | yes |
-| private + published | published | public | no |
-| public + draft | published | public | no |
-| public + published | draft | public | no |
-| public + published | published | private | no |
-| missing reference | published | public | no |
+Native `draft` / `scheduled` / `published` status is an **additional** safeguard, not the privacy control. Project access is `public`, `private` or `restricted`; default private, unknown or missing values deny.
 
-Changing a parent to public can reveal already-published public children; warn operator and show affected count if feasible, otherwise document manual review before change. Default private prevents accidental exposure. Admin access is distinct from public visibility. Test media and all native endpoints as described in ARCHITECTURE.md.
+- **Public** entry: native `published`, `access === "public"`, and a consistent association — either `standalone` with no parent link, or `experiment` with a valid published public parent. Broken, deleted, unpublished, private, restricted, inconsistent or unresolved parents deny.
+- **Private** entry: 404 for anonymous visitors.
+- **Restricted** entry: safe 403 containment notice for anonymous visitors. The only exposed metadata is title, slug, experiment number where applicable, and explicitly public-safe tagline. Never expose body, SEO description, embedded media, hydration data, references or child entries.
+- Unpublished entries: 404 outside authorized editorial workflows.
+- Featured never overrides access.
+
+Restricted metadata allowlist is an implementation default for operator review.
+
+| Association | Parent | Entry status | Entry access | Public? |
+|---|---|---|---|---|
+| standalone | none | published | public | yes |
+| experiment | published + public | published | public | yes |
+| experiment | published + private | published | public | no |
+| experiment | published + restricted | published | public | no |
+| experiment | draft / scheduled | published | public | no |
+| experiment | missing / deleted / broken / unresolved | published | public | no |
+| standalone | parent link present (inconsistent) | published | public | no |
+| experiment | no parent link (inconsistent) | published | public | no |
+| any | any | draft / scheduled | public | no |
+| any | any | published | private | no (404) |
+| any | any | published | restricted | no (403 notice only) |
+| any | any | published | unknown / missing | no (deny) |
+
+A parent becoming public can reveal already-public children; the operator must review affected children before the change. Public caches must not retain responses that predate an access change; use `no-store` where needed.
 
 ## Queries
-Global feed: visible entries ordered entry_date descending, stable ID tie-breaker. Experiment journal: visible associated entries chronological ascending. Workbench: tutorial, architecture, case_study. Releases: visible released experiments and release entries. Featured: visible featured records only. Paginate as needed. Preserve native Pages for About; default Posts can remain unused until reviewed.
+
+Global feed: visible entries ordered `entry_date` descending with stable ID tie-breaker. Experiment journal: visible associated entries chronological ascending. Workbench: `tutorial`, `architecture`, `case_study`. Releases: visible released experiments and release entries. Featured: visible featured records only. Paginate as needed. Preserve native Pages for About; default Posts remain unused until reviewed. Experiments and entries are excluded from native search/suggestion indexing and from the native sitemap; project routes enforce the access policy.
