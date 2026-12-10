@@ -3,7 +3,7 @@
 ## Decision
 EmDash first, custom CMS only if a documented feasibility blocker makes it unsuitable. Existing local installation uses EmDash v1.7.1 (dashboard screenshot), Starter template, Cloudflare target intended. Inspect actual package versions and config before changing anything. Astro public frontend, Tailwind styling, Cloudflare Workers runtime, D1 database, R2 media where supported by installed adapter. Native EmDash authentication, editor, schema, CLI and MCP preferred. Forge is available as a fallback, not a required dependency. Proposed canonical domain greenmohawklabs.com; reserve .dev for experiments pending approval.
 
-Phase 0 verification and the independent review are recorded in `PROGRESS.md` and `PHASE_0_REVIEW.md`. The operator-approved Phase 1 decisions are recorded in `PHASE_1_DECISIONS.md` and supersede conflicting earlier proposals.
+Phase 0 verification and the independent review are recorded in `PROGRESS.md` and `reports/PHASE_0_REVIEW.md`. The operator-approved Phase 1 decisions are recorded in `decisions/PHASE_1_DECISIONS.md` and supersede conflicting earlier proposals.
 
 ## Investigation first
 Read package.json, lockfile, Astro and Wrangler config, existing routes, seed files and installed package docs/types. Verify CLI help and schema export/import commands, actual field types, relationship cardinality, native publication states, preview, authentication, media storage and MCP permissions. Do not assume commands from earlier discussion work. Record exact commands and findings in PROGRESS.md. Keep existing working admin intact. Use local disposable test data; never reset the operator's database without permission.

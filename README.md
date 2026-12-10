@@ -1,55 +1,47 @@
-# EmDash Starter Template (Cloudflare)
+# Green Mohawk Labs
 
-A general-purpose starting point for building sites with [EmDash](https://github.com/emdash-cms/emdash) on Cloudflare Workers. Includes posts, pages, categories, and tags with minimal styling -- designed as a base you can build on rather than a finished theme.
+Serious engineering. Unreasonable curiosity.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/starter-cloudflare)
+An EmDash `1.7.1` / Astro project targeting Cloudflare Workers with D1 and R2. The native admin handles editorial work; the public frontend is not built yet.
 
-## What's Included
+## Project documentation
 
-- Posts with category and tag archives
-- Static pages via slug routing
-- Seed data with demo content
-- D1 database and R2 storage pre-configured
+All project documentation lives in `docs/`. Start with:
 
-## Pages
+- `docs/PROGRESS.md` — current state, outstanding risks and next action
+- `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`
+- `docs/IMPLEMENTATION_PLAN.md` — milestone scope
+- `docs/decisions/PHASE_1_DECISIONS.md` — approved decisions
+- `docs/reports/PHASE_1_REPORT.md` — implementation and verification evidence
+- `docs/MEDIA_POLICY.md` — public-safe-only upload rule
+- `AGENTS.md` — rules for coding agents
 
-| Page | Route |
-|---|---|
-| Homepage | `/` |
-| All posts | `/posts` |
-| Single post | `/posts/:slug` |
-| Category archive | `/category/:slug` |
-| Tag archive | `/tag/:slug` |
-| Static pages | `/:slug` |
-| 404 | fallback |
+Historical Phase 0/1 material is preserved under `docs/history/`, `docs/reports/` and `docs/agents/`.
 
-## Infrastructure
-
-- **Runtime:** Cloudflare Workers
-- **Database:** D1
-- **Storage:** R2
-- **Framework:** Astro with `@astrojs/cloudflare`
-
-## Local Development
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the starter seed during setup. The site is available at http://localhost:4321.
+Open `http://localhost:4321/_emdash/admin` for the CMS and `http://localhost:4321` for the site. The local D1 database and R2 bucket are defined in `wrangler.jsonc`.
 
-## Deploying
+Schema is version-controlled in `seed/seed.json`. Regenerate types with `node scripts/generate-types.mjs`; regression tests are in `tests/`.
+
+## Checks
 
 ```bash
-npx wrangler login
-npm run deploy
+node --test tests/access.test.mjs
+node tests/privacy-fixtures.mjs
+npm run typecheck
+npm run build
 ```
 
-The first deployment provisions the named D1 database and R2 bucket from `wrangler.jsonc`. See [Deploy to Cloudflare](https://docs.emdashcms.com/deployment/cloudflare/) for production setup, or use the deploy button above.
+## Deployment
 
-## See Also
+`npm run deploy` runs `astro build && wrangler deploy`. Do not deploy, change DNS or provision paid resources without operator approval.
 
-- [Node.js variant](../starter) -- same template using SQLite and local file storage
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)
+## License
+
+See `LICENSE`.

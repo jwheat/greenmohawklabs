@@ -138,7 +138,7 @@ Recommendation: **CONDITIONAL GO** — proceed to Phase 1 only after operator de
 2. Update `seed/seed.json` with `experiments`, `entries`, taxonomies and one `experiment-entries` relation; validate with `emdash seed --validate`.
 3. Apply to a disposable local DB with `emdash seed --on-conflict=update` (never against a production DB); verify collections, fields, relation cardinality and types via `emdash schema get` against the running instance after a controlled operator-approved restart/regeneration.
 4. Regenerate/commit `emdash-env.d.ts`; ignore generated `.emdash/` artifacts.
-5. Implement the shared fail-closed visibility helper and wire it into all public loaders/queries; add truth-table regression tests for every row in `DATA_MODEL.md`.
+5. Implement the shared fail-closed visibility helper and wire it into all public loaders/queries; add truth-table regression tests for every row in `../DATA_MODEL.md`.
 6. Replace `LiveSearch` in `src/layouts/Base.astro` with a project-scoped, visibility-aware search; override **both** sitemap routes with the shared helper; verify `robots.txt`, cache headers, preview `private, no-store`, and confirm no private-but-published content leaks via direct URLs, native search, sitemap or APIs.
 7. Enforce and test the media policy (and decide whether an authenticated overlay is in scope).
 8. Only after Phase 1 acceptance, proceed to Phase 2 MCP draft proof with an operator-created Contributor token; inspect agent-set `visibility` before publishing, or set `mcp: false`.

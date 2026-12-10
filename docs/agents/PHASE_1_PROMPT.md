@@ -1,12 +1,14 @@
 # Phase 1: Schema and privacy implementation
 
+> **Historical document.** Phase 1 was implemented, reviewed and accepted. Use `../PROGRESS.md` for current status and `../decisions/PHASE_1_DECISIONS.md` for approved decisions.
+
 You are the implementation engineer for Green Mohawk Labs (EXP-000). Phase 0 reconnaissance and independent review are complete. The operator has accepted the conditional GO and approved the decisions below.
 
 ## 1. Establish context and reconcile documentation
 
-Read AGENTS.md, PRODUCT.md, DESIGN.md, ARCHITECTURE.md, DATA_MODEL.md, IMPLEMENTATION_PLAN.md, PROGRESS.md and PHASE_0_REVIEW.md. Inspect git status and the installed versions. Preserve existing user changes. Treat PHASE_0_REVIEW.md as historical evidence, not a file to rewrite. The operator decisions in this prompt supersede conflicting earlier proposals.
+Read ../../AGENTS.md, ../PRODUCT.md, ../DESIGN.md, ../ARCHITECTURE.md, ../DATA_MODEL.md, ../IMPLEMENTATION_PLAN.md, ../PROGRESS.md and ../reports/PHASE_0_REVIEW.md. Inspect git status and the installed versions. Preserve existing user changes. Treat ../reports/PHASE_0_REVIEW.md as historical evidence, not a file to rewrite. The operator decisions in this prompt supersede conflicting earlier proposals.
 
-Update ARCHITECTURE.md, DATA_MODEL.md, IMPLEMENTATION_PLAN.md and PROGRESS.md to reflect these decisions. Update AGENTS.md or HANDOFF_PROMPT.md only if needed to ensure future agents discover the review and current decisions. Preserve unrelated content. Record the decisions and rationale in PHASE_1_DECISIONS.md. Do not mark untested capabilities as verified.
+Update ../ARCHITECTURE.md, ../DATA_MODEL.md, ../IMPLEMENTATION_PLAN.md and ../PROGRESS.md to reflect these decisions. Update ../../AGENTS.md or HANDOFF_PROMPT.md only if needed to ensure future agents discover the review and current decisions. Preserve unrelated content. Record the decisions and rationale in ../decisions/PHASE_1_DECISIONS.md. Do not mark untested capabilities as verified.
 
 ## 2. Approved decisions
 
@@ -36,4 +38,4 @@ Create synthetic fixtures only, preferably in a disposable environment. Test all
 
 No visual frontend work, custom admin redesign, production deployment, DNS, paid provisioning, credential creation, authenticated MCP proof or real content publishing. Minimal routes and admin/schema changes needed for technical verification are authorized locally. Do not change dependencies unnecessarily. If delegating, use narrowly scoped read-only investigation tasks where useful, avoid overlapping writes, and consolidate findings yourself; do not spawn recursively. Budget-conscious execution is preferred.
 
-Create PHASE_1_REPORT.md with schema changes, exact D1 workflow, privacy design, test matrix/results, files changed, unresolved risks, and GO/CONDITIONAL GO/NO-GO for Phase 2. Update PROGRESS.md with actual status and next action. Do not mark Phase 1 complete if any required privacy check fails or remains unverified. Stop and request operator input for unsafe workarounds, destructive changes or unresolved blockers. Leave changes available for operator review; do not commit unless explicitly asked.
+Create ../reports/PHASE_1_REPORT.md with schema changes, exact D1 workflow, privacy design, test matrix/results, files changed, unresolved risks, and GO/CONDITIONAL GO/NO-GO for Phase 2. Update ../PROGRESS.md with actual status and next action. Do not mark Phase 1 complete if any required privacy check fails or remains unverified. Stop and request operator input for unsafe workarounds, destructive changes or unresolved blockers. Leave changes available for operator review; do not commit unless explicitly asked.

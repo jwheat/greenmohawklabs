@@ -1,6 +1,6 @@
 # Logical content model
 
-This is the logical content model mapped to EmDash v1.7.1 native fields, reconciled with the operator-approved Phase 1 decisions in `PHASE_1_DECISIONS.md`. Native IDs, slug, publication state, timestamps and revision history are not duplicated. `access` and `association_type` are project-owned fields because native publication status and native reference resolution cannot express project privacy. The canonical schema source is `seed/seed.json`.
+This is the logical content model mapped to EmDash v1.7.1 native fields, reconciled with the operator-approved Phase 1 decisions in `decisions/PHASE_1_DECISIONS.md`. Native IDs, slug, publication state, timestamps and revision history are not duplicated. `access` and `association_type` are project-owned fields because native publication status and native reference resolution cannot express project privacy. The canonical schema source is `seed/seed.json`.
 
 ## Experiments (`experiments`)
 

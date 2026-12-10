@@ -39,7 +39,7 @@ Keep observed facts separate from hypotheses. Preserve useful evidence, avoid pu
 - **Type:** Case Study
 - **Status:** Seed
 - **Angle:** DeepSeek performed reconnaissance; Hy4 independently reviewed the installed source and running application, identifying 14 corrections and clarifications before implementation.
-- **Evidence:** `PROGRESS.md`, `PHASE_0_REVIEW.md`.
+- **Evidence:** `PROGRESS.md`, `reports/PHASE_0_REVIEW.md`.
 - **Follow-up:** Compare the review's recommendations against Phase 1 implementation results. Distinguish source inspection, runtime probes, and untested assumptions.
 
 ### NOTE-005 — Beyond Personality: The Agent Operational Matrix
@@ -60,7 +60,7 @@ Keep observed facts separate from hypotheses. Preserve useful evidence, avoid pu
 - **Type:** Architecture
 - **Status:** Seed
 - **Angle:** A repository's documentation can provide continuity across sessions, tools and models without depending on proprietary conversation history.
-- **Evidence:** `AGENTS.md`, `PROGRESS.md`, `IMPLEMENTATION_PLAN.md`, `HANDOFF_PROMPT.md` and phase-specific reports.
+- **Evidence:** `../AGENTS.md`, `PROGRESS.md`, `IMPLEMENTATION_PLAN.md`, `agents/HANDOFF_PROMPT.md` and phase-specific reports.
 - **Question:** How do we keep documentation current and prevent contradictory instructions?
 
 ### NOTE-008 — Building a Laboratory for Unreasonable Curiosity

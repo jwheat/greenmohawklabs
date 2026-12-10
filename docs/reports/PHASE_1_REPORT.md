@@ -1,7 +1,7 @@
 # Phase 1 report — schema and privacy implementation
 
 Date: 2026-12-10
-Authority: `PHASE_1_PROMPT.md`; approved decisions in `PHASE_1_DECISIONS.md`. `PHASE_0_REVIEW.md` is retained as historical evidence.
+Authority: `../agents/PHASE_1_PROMPT.md`; approved decisions in `../decisions/PHASE_1_DECISIONS.md`. `PHASE_0_REVIEW.md` is retained as historical evidence.
 
 ## Status
 
@@ -54,7 +54,7 @@ Live apply result: 2 collections created, 24 fields created, 6 existing fields u
 - `src/layouts/Base.astro` — starter `LiveSearch` removed. Project collections omit `search` support, so they have no FTS index and cannot appear in native search/suggestions; middleware additionally rejects explicit `collections=experiments|entries` search requests.
 - `src/pages/sitemap.xml.ts` and `src/pages/sitemap-[collection].xml.ts` — local overrides suppressing both native sitemap routes; only policy-approved records are listed; `Cache-Control: private, no-store`.
 - `src/middleware.ts` — blocks preview-URL generation and `_preview` use on project paths (preview tokens are unrevocable bearer capabilities), gates search collection parameters, and marks project/sitemap responses non-cacheable.
-- `MEDIA_POLICY.md` — prominent public-safe-only rule for all native uploads; explicitly forbids inferring confidentiality from images or URLs.
+- `../MEDIA_POLICY.md` — prominent public-safe-only rule for all native uploads; explicitly forbids inferring confidentiality from images or URLs.
 - Publication statuses remain native and are an additional safeguard. Native authenticated editorial draft access is outside anonymous policy; it is not treated as public access.
 
 ## Test matrix and results
@@ -83,10 +83,10 @@ No sensitive data was uploaded. No MCP token was created and no authenticated MC
 
 ## Files changed
 
-Modified: `AGENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `HANDOFF_PROMPT.md`, `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, `emdash-env.d.ts`, `seed/seed.json`, `src/layouts/Base.astro`.
-Added: `PHASE_1_DECISIONS.md`, `PHASE_1_REPORT.md`, `MEDIA_POLICY.md`, `src/lib/access.ts`, `src/lib/parent-adapter.ts`, `src/lib/public-content.ts`, `src/lib/public-loaders.ts`, `src/middleware.ts`, `src/pages/sitemap.xml.ts`, `src/pages/sitemap-[collection].xml.ts`, `scripts/generate-types.mjs`, `tests/access.test.mjs`, `tests/privacy-fixtures.mjs`.
+Modified: `../../AGENTS.md`, `../ARCHITECTURE.md`, `../DATA_MODEL.md`, `../agents/HANDOFF_PROMPT.md`, `../IMPLEMENTATION_PLAN.md`, `../PROGRESS.md`, `emdash-env.d.ts`, `seed/seed.json`, `src/layouts/Base.astro`.
+Added: `../decisions/PHASE_1_DECISIONS.md`, `PHASE_1_REPORT.md`, `../MEDIA_POLICY.md`, `src/lib/access.ts`, `src/lib/parent-adapter.ts`, `src/lib/public-content.ts`, `src/lib/public-loaders.ts`, `src/middleware.ts`, `src/pages/sitemap.xml.ts`, `src/pages/sitemap-[collection].xml.ts`, `scripts/generate-types.mjs`, `tests/access.test.mjs`, `tests/privacy-fixtures.mjs`.
 
-Not touched: `.emdash/` (pre-existing generated artifacts), `LAB_BACKLOG.md` (operator editorial document), `PHASE_0_REVIEW.md` (historical evidence), `PHASE_1_PROMPT.md`. No commit was made.
+Not touched at the time: `.emdash/` (pre-existing generated artifacts), `../LAB_BACKLOG.md` (operator editorial document), `PHASE_0_REVIEW.md` (historical evidence), `../agents/PHASE_1_PROMPT.md`. No commit was made.
 
 ## Unresolved risks
 

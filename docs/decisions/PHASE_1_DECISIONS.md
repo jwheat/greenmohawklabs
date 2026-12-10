@@ -1,7 +1,7 @@
 # Phase 1 approved decisions
 
 Date: 2026-12-10
-Source of authority: `PHASE_1_PROMPT.md` §2 (operator-approved decisions). These decisions supersede conflicting earlier proposals in the planning documents and in `PHASE_0_REVIEW.md`, which is retained as historical evidence only.
+Source of authority: `../agents/PHASE_1_PROMPT.md` §2 (operator-approved decisions). These decisions supersede conflicting earlier proposals in the planning documents and in `../reports/PHASE_0_REVIEW.md`, which is retained as historical evidence only.
 
 ## 1. Schema management
 
@@ -44,8 +44,8 @@ Source of authority: `PHASE_1_PROMPT.md` §2 (operator-approved decisions). Thes
 
 ## 7. Content model
 
-- Accept the native field corrections from `PHASE_0_REVIEW.md`: `datetime` not `date`, native `url` fields, native taxonomies, unique integer `experiment_number` (zero valid), one relation with `maxParentsPerChild: 1` and fields bound on **both** sides, neutral generated titles/slugs for titleless entries, static defaults only with current timestamps handled explicitly.
-- Retain `entry_date` for backdated observations. Retain native IDs, status and timestamps. Preserve the lifecycle and entry-type enumerations from `DATA_MODEL.md`.
+- Accept the native field corrections from `../reports/PHASE_0_REVIEW.md`: `datetime` not `date`, native `url` fields, native taxonomies, unique integer `experiment_number` (zero valid), one relation with `maxParentsPerChild: 1` and fields bound on **both** sides, neutral generated titles/slugs for titleless entries, static defaults only with current timestamps handled explicitly.
+- Retain `entry_date` for backdated observations. Retain native IDs, status and timestamps. Preserve the lifecycle and entry-type enumerations from `../DATA_MODEL.md`.
 
 ## Rationale
 
