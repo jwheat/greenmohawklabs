@@ -12,6 +12,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",
+    "deploy:staging": "astro build && node scripts/make-staging-config.mjs && wrangler deploy --config dist/server/wrangler.staging.json",
+    "deploy:production": "astro build && wrangler deploy",
     "typecheck": "astro check"
   },
   "dependencies": {

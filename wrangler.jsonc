@@ -1,19 +1,19 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "my-emdash-site",
+	"name": "greenmohawklabs",
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "my-emdash-site",
+			"database_name": "greenmohawklabs",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
-			"bucket_name": "my-emdash-media",
+			"bucket_name": "greenmohawklabs-media",
 		},
 	],
 	// Co-editing rooms, one Durable Object per entry being edited
@@ -28,5 +28,37 @@
 	// General maintenance cron trigger
 	"triggers": {
 		"crons": ["* * * * *"],
+	},
+	// Keep workers.dev available while the custom domain is tested.
+	"workers_dev": true,
+	"routes": [
+		{
+			"pattern": "greenmohawklabs.com",
+			"custom_domain": true,
+		},
+	],
+	// Staging uses its own Worker (<name>-staging), D1 and R2. Named environments
+	// do not inherit bindings, so every binding the app uses is repeated here.
+	"env": {
+		"staging": {
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "greenmohawklabs-staging",
+				},
+			],
+			"r2_buckets": [
+				{
+					"binding": "MEDIA",
+					"bucket_name": "greenmohawklabs-media-staging",
+				},
+			],
+			"durable_objects": {
+				"bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+			},
+			"triggers": {
+				"crons": ["* * * * *"],
+			},
+		},
 	},
 }

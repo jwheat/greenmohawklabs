@@ -4,6 +4,10 @@
       "gml-site": {
         "type": "remote",
         "url": "http://localhost:4321/_emdash/api/mcp"
+      },
+      "gml-staging": {
+        "type": "remote",
+        "url": "https://greenmohawklabs-staging.jonathan-p-wheat.workers.dev/_emdash/api/mcp"
       }
     }
   }
