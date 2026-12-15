@@ -3,6 +3,7 @@ import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import "../styles/global.css";
 
 interface Props {
 	title: string;
@@ -36,6 +37,22 @@ const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
 const pageDescription = description ?? siteTagline;
 const menu = menuResult.data;
 
+// Native menu entries that our own navigation already covers.
+const nativeLinks = new Set(["/", "/about", "/posts"]);
+const extraMenuItems = (menu?.items ?? []).filter(
+	(item) => !nativeLinks.has(item.url.replace(/\/$/, "") || "/"),
+);
+
+const projectLinks = [
+	{ href: "/", label: "Entrance" },
+	{ href: "/experiments", label: "Lab" },
+	{ href: "/entries", label: "Notes" },
+	{ href: "/workbench", label: "Workbench" },
+	{ href: "/releases", label: "Releases" },
+	{ href: "/about", label: "About" },
+];
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
@@ -55,44 +72,66 @@ const pageCtx = createPublicPageContext({
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#101311" />
 		<title>{fullTitle}</title>
+		{pageDescription && <meta name="description" content={pageDescription} />}
+		{canonical && <link rel="canonical" href={canonical} />}
 		<EmDashHead page={pageCtx} />
 	</head>
 	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
 		<EmDashBodyStart page={pageCtx} />
 
-		<header>
-			<nav>
-				<a href="/">
+		<header class="site-header">
+			<div class="site-header__inner">
+				<a class="wordmark" href="/" aria-label={`${siteTitle} home`}>
 					{
 						siteLogo ? (
 							<img
 								src={siteLogo.url}
 								alt={siteLogo.alt || siteTitle}
-								style="height:48px;width:auto;margin:-8px 0;display:block;"
+								style="height:36px;width:auto;margin:-8px 0;display:block;"
 							/>
 						) : (
-							siteTitle
+							<>
+								<span class="wordmark__mark">◼</span> {siteTitle}
+							</>
 						)
 					}
 				</a>
-				{
-					menu?.items.map((item) => (
-						<a
-							href={item.url}
-							target={item.target}
-							rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-						>
-							{item.label}
-						</a>
-					))
-				}
-			</nav>
+				<nav class="site-nav" aria-label="Primary">
+					{
+						projectLinks.map((link) => (
+							<a
+								href={link.href}
+								aria-current={pathname === link.href ? "page" : undefined}
+							>
+								{link.label}
+							</a>
+						))
+					}
+					{
+						extraMenuItems.map((item) => (
+							<a
+								href={item.url}
+								target={item.target}
+								rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+							>
+								{item.label}
+							</a>
+						))
+					}
+				</nav>
+			</div>
 		</header>
 
-		<main>
+		<main id="main">
 			<slot />
 		</main>
+
+		<footer class="site-footer">
+			<p>Build. Break. Learn. Repeat.</p>
+		</footer>
 
 		<EmDashBodyEnd page={pageCtx} />
 	</body>

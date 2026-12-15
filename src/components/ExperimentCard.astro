@@ -1,0 +1,40 @@
+---
+import type { NativeEntry } from "../lib/public-content.ts";
+import {
+	experimentLabel,
+	humanize,
+	publicTagline,
+	summaryOf,
+	titleOf,
+} from "../lib/presentation.ts";
+
+interface Props {
+	experiment: NativeEntry;
+}
+
+const { experiment } = Astro.props;
+const slug = experiment.slug ?? experiment.id;
+const tagline = publicTagline(experiment);
+const summary = summaryOf(experiment);
+const terms = (experiment.data.terms as Record<string, Array<{ slug: string; label: string }>> | undefined)
+	?.technologies ?? [];
+---
+
+<article class="card">
+	<a class="card__link" href={`/experiments/${encodeURIComponent(slug)}`}>
+		<div class="card__meta">
+			{experimentLabel(experiment.data.experiment_number)}
+			{experiment.data.lifecycle ? ` · ${humanize(experiment.data.lifecycle)}` : ""}
+		</div>
+		<h3 class="card__title">{titleOf(experiment)}</h3>
+		{tagline && <p>{tagline}</p>}
+		{summary && <p>{summary}</p>}
+	</a>
+	{
+		terms.length > 0 && (
+			<div class="tag-list">
+				{terms.map((term) => <span class="badge">{term.label}</span>)}
+			</div>
+		)
+	}
+</article>

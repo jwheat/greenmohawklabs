@@ -1,0 +1,42 @@
+---
+import type { NativeEntry } from "../lib/public-content.ts";
+import {
+	dateTimeAttr,
+	formatDate,
+	humanize,
+	summaryOf,
+	titleOf,
+} from "../lib/presentation.ts";
+
+interface Props {
+	entry: NativeEntry;
+	experiment?: { slug: string; title: string } | null;
+}
+
+const { entry, experiment = null } = Astro.props;
+const slug = entry.slug ?? entry.id;
+const date = dateTimeAttr(entry.data.entry_date ?? entry.data.publishedAt ?? entry.data.createdAt);
+const formatted = formatDate(entry.data.entry_date ?? entry.data.publishedAt ?? entry.data.createdAt);
+const summary = summaryOf(entry);
+---
+
+<article class="card">
+	<a class="card__link" href={`/entries/${encodeURIComponent(slug)}`}>
+		<div class="card__meta">
+			{formatted && <time datetime={date ?? undefined}>{formatted}</time>}
+			{entry.data.entry_type ? ` · ${humanize(entry.data.entry_type)}` : ""}
+		</div>
+		<h3 class="card__title">{titleOf(entry)}</h3>
+		{summary && <p>{summary}</p>}
+	</a>
+	{
+		experiment && (
+			<div class="card__meta">
+				In{" "}
+				<a href={`/experiments/${encodeURIComponent(experiment.slug)}`}>
+					{experiment.title}
+				</a>
+			</div>
+		)
+	}
+</article>

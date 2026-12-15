@@ -1,6 +1,6 @@
 # Project progress — current snapshot
 
-This is the authoritative, current project state. It replaces the older log now kept at `history/DEVELOPMENT_LOG.md`. Current phase: **Phase 1 implemented and accepted; Phase 2 implemented and verified with conditions (CONDITIONAL GO); Phase 3 not started**. All project documentation lives under `docs/`; `docs/` is the default destination for future documentation.
+This is the authoritative, current project state. It replaces the older log now kept at `history/DEVELOPMENT_LOG.md`. Current phase: **Phases 1–3 implemented and verified; Phase 4 (staging/production) not started — await operator direction**. All project documentation lives under `docs/`; `docs/` is the default destination for future documentation.
 
 ## Where to start
 
@@ -9,7 +9,7 @@ This is the authoritative, current project state. It replaces the older log now 
 3. `PRODUCT.md`, `DESIGN.md`, `ARCHITECTURE.md`, `DATA_MODEL.md` — intent and design.
 4. `IMPLEMENTATION_PLAN.md` — milestone scope.
 5. `decisions/PHASE_1_DECISIONS.md` — operator-approved decisions that supersede earlier proposals.
-6. `reports/PHASE_1_REPORT.md` — implementation and verification evidence.
+6. `reports/PHASE_1_REPORT.md`, `reports/PHASE_2_REPORT.md`, `reports/PHASE_3_REPORT.md` — implementation and verification evidence.
 7. `reports/PHASE_0_REVIEW.md` — historical independent review; `agents/HANDOFF_PROMPT.md` and `agents/PHASE_1_PROMPT.md` are historical and marked as such.
 8. `MEDIA_POLICY.md` — public-safe-only rule for all uploads; `LAB_BACKLOG.md` — editorial backlog.
 9. `RELATIONS_CHEATSHEET.md` — one-page rule and admin steps for experiment/entry links and draft-vs-live state.
@@ -38,10 +38,21 @@ Authority: `agents/PHASE_2_PROMPT.md`. Full evidence, exact sanitized commands a
 
 Deferred, not failed: public project detail/list routes and the restricted 403 notice are Phase 3 (their 404s are unimplemented routes, not privacy passes); Cloudflare edge caching and deployed access-change transitions are Phase 4.
 
+## Phase 3 result (2026-12-10)
+
+Operator approved Phase 3. Evidence and exact commands: `reports/PHASE_3_REPORT.md`.
+
+- Built the public frontend with `DESIGN.md` tokens and responsive, accessible styling: Lab Entrance, The Lab, Lab Notes, experiment/entry details, Workbench, Releases, About and themed 404. Native admin, starter posts/pages, metadata and sitemap overrides are unchanged.
+- All public reads go through the shared fail-closed policy. Detail pages use `decideProjectDetail()`; restricted records return **403** with only the approved metadata allowlist (title, slug, experiment number, explicitly public-safe tagline, notice) and no body, summary, media or SEO data; private/draft/inconsistent/unknown return 404.
+- Fixed two correctness gaps discovered while wiring the frontend: parent edges must be resolved with the database ULID from `data.id` (site `entry.id` is the slug), and anonymous pages must use EmDash's public `getRequestContext()` for the scoped DB (`locals.emdash.db` is absent there). Added `tests/loaders.test.mjs`; 2 assertions pass.
+- Isolated disposable runtime with synthetic fixtures: public lists/details correct; restricted 403 notice correct with no secret strings; private, draft and inconsistent-with-parent entries 404; forged `_preview` on project path 404; sitemaps list only public records; 8 internal links with 0 broken; Lighthouse `/experiments` → Accessibility 1.00, Best Practices 1.00, SEO 1.00 (heading-order issue fixed with an sr-only `h2`).
+- Live routes re-probed: all planned pages 200, missing/draft routes 404, native `/posts/welcome` 200, admin 302, sitemap 200; no private content in public bodies.
+- Regressions: `node --test tests/access.test.mjs` 6/6; `node tests/privacy-fixtures.mjs` 15/15; `node --test tests/loaders.test.mjs` 1/1; `npm run typecheck` 0 diagnostics (33 files); `npm run build` complete. No publish, deploy, DNS or commit.
+
 ## Outstanding verification requirements
 
 - **Verified in Phase 2:** authenticated preview token behavior (valid signed token cannot bypass project paths); admin editing of the relation (operator-linked draft, draft-side `_references` confirmed); media upload fixture and reachability (harmless public-safe PNG); populated public/private/restricted truth-table over local HTTP in an isolated runtime; public→private transition in that runtime.
-- **Deferred to Phase 3:** public project detail/list routes and the restricted 403 containment notice; runtime fixtures in the live application through those routes. Current 404s are unimplemented surfaces, not privacy evidence.
+- **Verified in Phase 3:** public project detail/list routes, the restricted 403 containment notice with allowlisted metadata, populated local HTTP fixtures, internal links, and accessibility/best-practices/SEO audits. The public frontend now enforces the same policy as the sitemaps and APIs.
 - **Deferred to Phase 4:** Cloudflare edge-cache behavior, stale public copies after access changes in a deployed runtime, production email provider, backup/restore and deployment.
 - No production deployment, DNS change, paid provisioning or credential creation for production has been performed. The Contributor credential is local and expiring.
 
@@ -57,11 +68,11 @@ Deferred, not failed: public project detail/list routes and the restricted 403 n
 
 ## Next action
 
-Phase 2 is complete with conditions; await operator direction before **Phase 3 — public frontend**. Do not begin Phase 3 without that direction. When authorized, implement `DESIGN.md` tokens, navigation, homepage, experiment/entry indexes and details, Workbench, Releases, About and 404 using the shared access policy; then verify the restricted notice and populated live HTTP surfaces that were deferred here. Keep the operator-owned Contributor credential local; agents must still create drafts only and the operator reviews `access` before publishing. Do not commit or push without explicit approval.
+Phases 0–3 are complete. Await operator direction before **Phase 4 — staging and production**. That phase must verify Cloudflare bindings/migrations/secrets/R2, run staging smoke and privacy tests against a deployed runtime, check edge-cache and stale public copies after access changes, and document backup/restore and rollback. Deploy staging, production, DNS or rotate credentials only with explicit approval. Keep the operator-owned Contributor credential local; agents create drafts only and the operator reviews `access` before publishing. Do not commit or push without explicit approval.
 
 ## Verification tooling note
 
-OpenCode Browse was loaded and confirmed available: `browser.tabs.list` worked and the documented tool set covers tabs, snapshots, clicks, fills, console and network inspection. It was **not** used for acceptance because no authenticated admin session exists in it; the operator verified admin visibility and the experiment link in their own browser instead. No acceptance check relied on Browse.
+OpenCode Browse is available: `browser.tabs.list` works and the tool set covers tabs, snapshots, clicks, fills, console, network and Lighthouse. Phase 3 used it for the public accessibility/best-practices/SEO audit (1.00 each). It was not used for authenticated editor checks because no admin session exists in it; the operator verified admin views in their own browser.
 
 ## Documentation housekeeping validation (2026-12-10)
 

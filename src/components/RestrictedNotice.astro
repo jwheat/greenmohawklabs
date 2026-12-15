@@ -1,0 +1,45 @@
+---
+import type { RestrictedMetadata } from "../lib/access.ts";
+
+interface Props {
+	metadata: RestrictedMetadata;
+	kind: "experiment" | "entry";
+}
+
+const { metadata, kind } = Astro.props;
+---
+
+<section class="page notice" aria-labelledby="restricted-heading">
+	<p class="eyebrow">Containment notice · 403</p>
+	<h1 id="restricted-heading">{metadata.title ?? "Restricted record"}</h1>
+	<p>{metadata.notice}</p>
+	<dl>
+		<dt>Kind</dt>
+		<dd>{kind}</dd>
+		{
+			metadata.slug && (
+				<>
+					<dt>Slug</dt>
+					<dd>{metadata.slug}</dd>
+				</>
+			)
+		}
+		{
+			metadata.experimentNumber !== null && (
+				<>
+					<dt>Experiment</dt>
+					<dd>EXP-{String(metadata.experimentNumber).padStart(3, "0")}</dd>
+				</>
+			)
+		}
+		{
+			metadata.tagline && (
+				<>
+					<dt>Tagline</dt>
+					<dd>{metadata.tagline}</dd>
+				</>
+			)
+		}
+	</dl>
+	<p><a class="button button--secondary" href="/">Return to the entrance</a></p>
+</section>

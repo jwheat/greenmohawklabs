@@ -1,0 +1,91 @@
+---
+import { decodeSlug } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import RestrictedNotice from "../../components/RestrictedNotice.astro";
+import { decideProjectDetail, visibleParentExperiment } from "../../lib/public-detail.ts";
+import { publicRequestDb } from "../../lib/public-loaders.ts";
+import {
+	dateTimeAttr,
+	formatDate,
+	humanize,
+	summaryOf,
+	titleOf,
+} from "../../lib/presentation.ts";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const db = publicRequestDb();
+const { decision, native, cacheHint } = await decideProjectDetail("entries", slug, db);
+if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint as never);
+
+const restricted = decision.outcome === "restricted" ? decision.metadata : null;
+if (restricted) Astro.response.status = 403;
+if (!restricted && (decision.outcome !== "public" || !native)) return Astro.rewrite("/404");
+
+const entry = native!;
+const parent = restricted || !db ? null : await visibleParentExperiment(entry);
+const tags = restricted
+	? []
+	: ((entry.data.terms as Record<string, Array<{ slug: string; label: string }>> | undefined)?.tag ?? []);
+const summary = restricted ? null : summaryOf(entry);
+const cover = restricted ? null : entry.data.cover_image;
+const dateSource = entry.data.entry_date ?? entry.data.publishedAt ?? entry.data.createdAt;
+const formatted = restricted ? null : formatDate(dateSource);
+const dateTime = restricted ? null : dateTimeAttr(dateSource);
+---
+
+<Base
+	title={restricted ? (restricted.title ?? "Restricted") : titleOf(entry)}
+	description={restricted ? "" : summary}
+>
+	{
+		restricted ? (
+			<RestrictedNotice metadata={restricted} kind="entry" />
+		) : (
+			<article class="page article wrap">
+				<header>
+					<p class="eyebrow">
+						{humanize(entry.data.entry_type)}
+						{formatted && <> · <time datetime={dateTime ?? undefined}>{formatted}</time></>}
+					</p>
+					<h1>{titleOf(entry)}</h1>
+					{summary && <p class="lede">{summary}</p>}
+					{
+						parent?.slug && (
+							<p class="meta">
+								Logged under{" "}
+								<a href={`/experiments/${encodeURIComponent(parent.slug)}`}>
+									{String(parent.data.title ?? parent.slug)}
+								</a>
+							</p>
+						)
+					}
+				</header>
+
+				{cover && (
+					<div class="article__cover">
+						<Image image={cover as never} />
+					</div>
+				)}
+
+				{
+					entry.data.content && (
+						<div class="prose">
+							<PortableText value={entry.data.content as never} />
+						</div>
+					)
+				}
+
+				{
+					tags.length > 0 && (
+						<div class="tag-list">
+							{tags.map((term) => <span class="badge">{term.label}</span>)}
+						</div>
+					)
+				}
+			</article>
+		)
+	}
+</Base>

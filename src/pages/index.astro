@@ -1,50 +1,96 @@
 ---
-import { getEmDashCollection, getSiteSettings } from "emdash";
 import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import EntryCard from "../components/EntryCard.astro";
+import ExperimentCard from "../components/ExperimentCard.astro";
+import { loadPublicEntries, publicRequestDb } from "../lib/public-loaders.ts";
 
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	orderBy: { published_at: "desc" },
-	limit: 10,
-});
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
-	await getSiteSettings(),
-);
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const db = publicRequestDb();
+const [experiments, entries] = db
+	? await Promise.all([
+			loadPublicEntries("experiments", db),
+			loadPublicEntries("entries", db),
+		])
+	: [[], []];
+
+const featured = experiments.filter((item) => item.data.featured === true).slice(0, 3);
+const showcase = featured.length > 0 ? featured : experiments.slice(0, 3);
+const recent = [...entries]
+	.sort((a, b) => {
+		const da = new Date(String(a.data.entry_date ?? a.data.publishedAt ?? a.data.createdAt)).getTime();
+		const dbDate = new Date(String(b.data.entry_date ?? b.data.publishedAt ?? b.data.createdAt)).getTime();
+		return dbDate - da;
+	})
+	.slice(0, 5);
+
+const cover = showcase.find((item) => item.data.cover_image)?.data.cover_image;
 ---
 
-<Base title={siteTitle} description={siteTagline}>
-	<h1>Recent Posts</h1>
+<Base title="Lab Entrance" description="Curiosity has no business plan.">
+	<section class="hero wrap">
+		<p class="eyebrow">Independent technology workshop</p>
+		<h1>Serious engineering. Unreasonable curiosity.</h1>
+		<p class="lede">
+			Curiosity has no business plan. Some experiments become products. Some become
+			lessons. Some lead to entirely different experiments. Sometimes wondering
+			what if is reason enough to begin.
+		</p>
+		<div class="hero__actions">
+			<a class="button" href="/experiments">Explore the Lab</a>
+			<a class="button button--secondary" href="/entries">Read Lab Notes</a>
+		</div>
+	</section>
+
+	<section class="section wrap" aria-labelledby="featured-heading">
+		<div class="section__head">
+			<h2 id="featured-heading">Featured experiments</h2>
+			<a href="/experiments">All experiments →</a>
+		</div>
+		{
+			showcase.length === 0 ? (
+				<p class="empty">No public experiments yet. The lab is still warming up.</p>
+			) : (
+				<div class="grid">
+					{showcase.map((experiment) => <ExperimentCard experiment={experiment} />)}
+				</div>
+			)
+		}
+	</section>
+
+	<section class="section wrap" aria-labelledby="recent-heading">
+		<div class="section__head">
+			<h2 id="recent-heading">Recent activity</h2>
+			<a href="/entries">All notes →</a>
+		</div>
+		{
+			recent.length === 0 ? (
+				<p class="empty">No public lab notes yet.</p>
+			) : (
+				<div class="grid">
+					{recent.map((entry) => (
+						<EntryCard entry={entry} />
+					))}
+				</div>
+			)
+		}
+	</section>
 
 	{
-		posts.length === 0 ? (
-			<p>
-				No posts yet. <a href="/_emdash/admin/content/posts/new">Create one</a>.
-			</p>
-		) : (
-			<ul>
-				{posts.map((post) => (
-					<li>
-						<a href={`/posts/${post.id}`}>
-							{post.data.featured_image && (
-								<div {...post.edit.featured_image}><Image image={post.data.featured_image} /></div>
-							)}
-							<h2 {...post.edit.title}>{post.data.title}</h2>
-						</a>
-						{post.data.excerpt && <p {...post.edit.excerpt}>{post.data.excerpt}</p>}
-						{post.data.publishedAt && (
-							<time datetime={post.data.publishedAt.toISOString()}>
-								{post.data.publishedAt.toLocaleDateString("en-US", {
-									year: "numeric",
-									month: "long",
-									day: "numeric",
-								})}
-							</time>
-						)}
-					</li>
-				))}
-			</ul>
+		cover && (
+			<section class="section wrap" aria-label="Laboratory image">
+				<div class="article__cover">
+					<Image image={cover as never} />
+				</div>
+			</section>
 		)
 	}
+
+	<section class="section wrap" aria-labelledby="about-heading">
+		<h2 id="about-heading">The mad scientist</h2>
+		<p class="lede">
+			Green Mohawk Labs is an independent workshop for demonstrations of
+			engineering in action — not a consultancy or a conventional portfolio.
+		</p>
+		<a class="button button--secondary" href="/about">Read more</a>
+	</section>
 </Base>

@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import EntryCard from "../../components/EntryCard.astro";
+import { visibleParentExperiment } from "../../lib/public-detail.ts";
+import { loadPublicEntries, publicRequestDb } from "../../lib/public-loaders.ts";
+import { sortEntries } from "../../lib/presentation.ts";
+
+const db = publicRequestDb();
+const all = db ? await loadPublicEntries("entries", db) : [];
+const wanted = new Set(["tutorial", "architecture", "case_study"]);
+const articles = sortEntries(all.filter((entry) => wanted.has(String(entry.data.entry_type))), "desc");
+
+const cards = await Promise.all(
+	articles.map(async (entry) => {
+		const parent = db ? await visibleParentExperiment(entry) : null;
+		return {
+			entry,
+			experiment: parent?.slug
+				? { slug: parent.slug, title: String(parent.data.title ?? parent.slug) }
+				: null,
+		};
+	}),
+);
+---
+
+<Base title="Workbench" description="Tutorials, architecture notes and case studies.">
+	<div class="page wrap">
+		<p class="eyebrow">Workbench</p>
+		<h1>How it works</h1>
+		<p class="lede">Practical notes on building things: tutorials, architecture and case studies.</p>
+		<h2 class="sr-only">Workbench results</h2>
+		{
+			cards.length === 0 ? (
+				<p class="empty">Nothing on the workbench yet.</p>
+			) : (
+				<div class="grid">
+					{cards.map(({ entry, experiment }) => (
+						<EntryCard entry={entry} experiment={experiment} />
+					))}
+				</div>
+			)
+		}
+	</div>
+</Base>

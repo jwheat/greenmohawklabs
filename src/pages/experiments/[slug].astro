@@ -1,0 +1,125 @@
+---
+import { decodeSlug } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import EntryCard from "../../components/EntryCard.astro";
+import RestrictedNotice from "../../components/RestrictedNotice.astro";
+import { decideProjectDetail, visibleJournal } from "../../lib/public-detail.ts";
+import { publicRequestDb } from "../../lib/public-loaders.ts";
+import {
+	experimentLabel,
+	humanize,
+	publicTagline,
+	sortEntries,
+	summaryOf,
+	titleOf,
+} from "../../lib/presentation.ts";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const db = publicRequestDb();
+const { decision, native, cacheHint } = await decideProjectDetail("experiments", slug, db);
+if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint as never);
+
+const restricted = decision.outcome === "restricted" ? decision.metadata : null;
+if (restricted) Astro.response.status = 403;
+if (!restricted && (decision.outcome !== "public" || !native)) return Astro.rewrite("/404");
+
+const experiment = native!;
+const journal = restricted ? [] : db ? await visibleJournal(experiment, db) : [];
+const terms = !restricted
+	? ((experiment.data.terms as Record<string, Array<{ slug: string; label: string }>> | undefined)
+			?.technologies ?? [])
+	: [];
+const tagline = restricted ? null : publicTagline(experiment);
+const summary = restricted ? null : summaryOf(experiment);
+const cover = restricted ? null : experiment.data.cover_image;
+---
+
+<Base
+	title={restricted ? (restricted.title ?? "Restricted") : titleOf(experiment)}
+	description={restricted ? "" : summary}
+>
+	{
+		restricted ? (
+			<RestrictedNotice metadata={restricted} kind="experiment" />
+		) : (
+			<article class="page article wrap">
+				<header>
+					<p class="eyebrow">
+						{experimentLabel(experiment.data.experiment_number)}
+						{experiment.data.lifecycle ? ` · ${humanize(experiment.data.lifecycle)}` : ""}
+					</p>
+					<h1>{titleOf(experiment)}</h1>
+					{tagline && <p class="lede">{tagline}</p>}
+					{summary && <p>{summary}</p>}
+				</header>
+
+				{cover && (
+					<div class="article__cover">
+						<Image image={cover as never} />
+					</div>
+				)}
+
+				{
+					terms.length > 0 && (
+						<div class="tag-list">
+							{terms.map((term) => <span class="badge">{term.label}</span>)}
+						</div>
+					)
+				}
+
+				{
+					experiment.data.description && (
+						<div class="prose">
+							<PortableText value={experiment.data.description as never} />
+						</div>
+					)
+				}
+
+				{
+					(experiment.data.repository_url || experiment.data.live_url) && (
+						<p>
+							{experiment.data.repository_url && (
+								<a
+									class="button button--secondary"
+									href={String(experiment.data.repository_url)}
+									rel="noopener noreferrer"
+								>
+									Repository
+								</a>
+							)}{" "}
+							{experiment.data.live_url && (
+								<a
+									class="button button--secondary"
+									href={String(experiment.data.live_url)}
+									rel="noopener noreferrer"
+								>
+									Live
+								</a>
+							)}
+						</p>
+					)
+				}
+			</article>
+		)
+	}
+
+	{
+		!restricted && (
+			<section class="section wrap" aria-labelledby="journal-heading">
+				<h2 id="journal-heading">Journal</h2>
+				{
+					journal.length === 0 ? (
+						<p class="empty">No public journal entries yet.</p>
+					) : (
+						<div class="grid">
+							{sortEntries(journal, "asc").map((entry) => <EntryCard entry={entry} />)}
+						</div>
+					)
+				}
+			</section>
+		)
+	}
+</Base>

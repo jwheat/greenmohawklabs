@@ -1,0 +1,76 @@
+---
+import Base from "../../layouts/Base.astro";
+import EntryCard from "../../components/EntryCard.astro";
+import { visibleParentExperiment } from "../../lib/public-detail.ts";
+import { loadPublicEntries, publicRequestDb } from "../../lib/public-loaders.ts";
+import { humanize, sortEntries } from "../../lib/presentation.ts";
+
+const db = publicRequestDb();
+const all = db ? await loadPublicEntries("entries", db) : [];
+const type = Astro.url.searchParams.get("type") ?? "";
+const experimentSlug = Astro.url.searchParams.get("experiment") ?? "";
+
+const types = [...new Set(all.map((entry) => String(entry.data.entry_type ?? "")))].filter(Boolean);
+const experiments = new Map<string, string>();
+if (db) {
+	for (const entry of all) {
+		const parent = await visibleParentExperiment(entry);
+		if (parent?.slug) experiments.set(String(entry.data.id ?? entry.id), parent.slug);
+	}
+}
+
+const visible = sortEntries(all.filter((entry) => {
+	const matchesType = !type || entry.data.entry_type === type;
+	const parentId = typeof entry.data.id === "string" ? entry.data.id : entry.id;
+	const matchesExperiment = !experimentSlug || experiments.get(parentId) === experimentSlug;
+	return matchesType && matchesExperiment;
+}), "desc");
+
+const cards = await Promise.all(
+	visible.map(async (entry) => {
+		if (!db) return { entry, experiment: null };
+		const parent = await visibleParentExperiment(entry);
+		return {
+			entry,
+			experiment: parent?.slug
+				? { slug: parent.slug, title: String(parent.data.title ?? parent.slug) }
+				: null,
+		};
+	}),
+);
+---
+
+<Base title="Lab Notes" description="Observations, tutorials and case studies from the workshop.">
+	<div class="page wrap">
+		<p class="eyebrow">Lab Notes</p>
+		<h1>Entries</h1>
+		<p class="lede">Captain's logs from the workshop — from titleless observations to full write-ups.</p>
+
+		<nav class="filters" aria-label="Filter entries">
+			<a href="/entries" aria-current={!type && !experimentSlug ? "page" : undefined}>All</a>
+			{
+				types.map((value) => (
+					<a
+						href={`/entries?type=${encodeURIComponent(value)}`}
+						aria-current={type === value && !experimentSlug ? "page" : undefined}
+					>
+						{humanize(value)}
+					</a>
+				))
+			}
+		</nav>
+
+		<h2 class="sr-only">Entry results</h2>
+		{
+			cards.length === 0 ? (
+				<p class="empty">No public lab notes match this view yet.</p>
+			) : (
+				<div class="grid">
+					{cards.map(({ entry, experiment }) => (
+						<EntryCard entry={entry} experiment={experiment} />
+					))}
+				</div>
+			)
+		}
+	</div>
+</Base>

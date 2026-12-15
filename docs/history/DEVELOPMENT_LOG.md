@@ -304,3 +304,28 @@ Operator reported that after adding the First Research Assistant entry to EXP-00
 Conclusion: draft relationships are stored per record in each draft revision's `_references` (plus `_referencesBaseline`), while published relationships live in `_emdash_content_references`. The parent-side draft revision was autosaved before the child-side removal and was not updated, so the admin parent view showed stale draft state. No project code performed these writes and no public exposure results; the read-time policy would still deny an inconsistent published association. Recommended safe correction: remove the entry from EXP-000's Entries field in admin and save, then re-verify both draft revisions and the live edge table.
 
 Resolution (read-only verification after operator action): the operator removed the entry from EXP-000's Entries field. Latest experiment draft revision `01M9GQQ0XTVD29ZNBMB4GDVWQF` (saved 19:43:34, version 6) has `_references.entries: ["01M9GHH9M14PP3CH9VHMTWV7X7"]` and the same baseline; the child draft revision is unchanged at `01M9GQBDB5ARKN9BB7NBX2Z5DK` with `_references.experiment: []`; `_emdash_content_references` still holds only the original EXP-000 ↔ The Laboratory Awakens edge. Both draft sides are now consistent and no live edge exists for the Research Assistant entry. Risk 7 in `../PROGRESS.md` marked resolved. No agent writes were made.
+
+---
+
+## Phase 3 — Public frontend (COMPLETE, operator-approved)
+
+Authority: explicit operator approval after the Phase 2 handoff. No Phase 4 work was started.
+
+### Implementation
+- Added `src/styles/global.css` with the `../DESIGN.md` tokens, system font fallbacks, skip link, visible focus, reduced-motion support, responsive grids/navigation, prose/code/image styles and `.sr-only`.
+- Rewrote `src/layouts/Base.astro`: themed header with wordmark, project navigation (`/`, `/experiments`, `/entries`, `/workbench`, `/releases`, `/about`), de-duplicated native menu links, `aria-current`, footer "Build. Break. Learn. Repeat.", description/canonical/theme-colour meta. Preserved site/menu cache hints and `EmDashHead`/`EmDashBodyStart`/`EmDashBodyEnd`.
+- Added `src/lib/presentation.ts` (pure formatting/sorting), `src/lib/public-detail.ts` (`decideProjectDetail`, `visibleParentExperiment`, `visibleJournal`), and components `ExperimentCard`, `EntryCard`, `RestrictedNotice`.
+- Added pages: homepage, experiment/entry indexes and details, workbench, releases, about (approved manifesto copy, native Page untouched), themed 404. Portable Text rendered with `emdash/ui` `PortableText`; images with `Image` (object values).
+- All detail pages call `decideProjectDetail()`; `restricted` sets `Astro.response.status = 403` and renders only the allowlist with `description: ""` and no `content` page context; private/draft/inconsistent/unknown rewrite to `/404`.
+
+### Correctness gaps found and fixed
+- `getEmDashCollection` exposes the slug as `entry.id`; `resolveParentState()` joins on `ec_entries.id` (ULID). The loader was passing the slug, which would hide real associated entries and could let an inconsistent standalone-with-edge entry appear public. Added `nativeDatabaseId()` in `src/lib/public-loaders.ts` and used it. Added `tests/loaders.test.mjs` (disposable D1, 2 assertions) — passes.
+- EmDash 1.7.1 attaches the scoped DB to `getRequestContext()` on anonymous HTML renders, not to `locals.emdash.db` (verified with a temporary isolated debug endpoint: `emdashKeys` had no `db`). API routes, including the sitemaps, do have `locals.emdash.db`. Added `publicRequestDb()` using the public `getRequestContext()` export and switched all public pages to it. Sitemaps unchanged.
+
+### Verification
+- Isolated disposable runtime on `localhost:4322` with a real copy of `node_modules` (symlinked copy caused module duplication and a missing DB on locals). Initial symlink setup produced 500s and empty lists; rebuilt with real dependencies and fresh `.astro`, then synced updated source.
+- Synthetic fixtures: 2 experiments (public, restricted), 5 entries (public, restricted, private, draft, inconsistent standalone-with-parent), with entry IDs deliberately different from slugs. Results: public lists/details 200 with correct content; restricted experiment/entry 403 with only title/slug/public-safe tagline/`EXP-002`; no `SECRET`/`PRIVATE`/`DRAFT`/`INCONSISTENT` strings in any public body; private/draft/inconsistent 404; forged `_preview` on project path 404; sitemaps list only public fixtures; 8 internal links checked, 0 broken.
+- OpenCode Browse Lighthouse on `/experiments`: first run Accessibility 0.97 with "heading elements not in sequentially-descending order"; added `.sr-only` `<h2>` to the three index pages; re-run → Accessibility 1.00, Best Practices 1.00, SEO 1.00, no failures. Browse was not used for authenticated editor checks.
+- Live routes re-probed: all planned pages 200; missing/draft routes 404; `/posts/welcome` 200; `/_emdash/admin` 302; sitemap 200; no private strings in public bodies.
+- Final regressions: access 6/6, privacy fixtures 15/15, loaders 1/1, `npm run typecheck` 0/0/0 (33 files), `npm run build` complete.
+- Report: `../reports/PHASE_3_REPORT.md`; `../PROGRESS.md` and `../IMPLEMENTATION_PLAN.md` updated. No publish, deploy, DNS, credential change, commit or push. Isolated runtime and fixtures removed after verification.

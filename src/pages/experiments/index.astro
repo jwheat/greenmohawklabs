@@ -1,0 +1,72 @@
+---
+import Base from "../../layouts/Base.astro";
+import ExperimentCard from "../../components/ExperimentCard.astro";
+import { loadPublicEntries, publicRequestDb } from "../../lib/public-loaders.ts";
+import { humanize } from "../../lib/presentation.ts";
+
+const db = publicRequestDb();
+const experiments = db ? await loadPublicEntries("experiments", db) : [];
+
+const lifecycle = Astro.url.searchParams.get("lifecycle") ?? "";
+const technology = Astro.url.searchParams.get("tech") ?? "";
+
+const lifecycles = [...new Set(experiments.map((item) => String(item.data.lifecycle ?? "")))].filter(Boolean);
+const technologies = [
+	...new Map(
+		experiments.flatMap((item) =>
+			((item.data.terms as Record<string, Array<{ slug: string; label: string }>> | undefined)
+				?.technologies ?? []).map((term) => [term.slug, term.label] as const),
+		),
+	),
+];
+
+const visible = experiments.filter((item) => {
+	const matchesLifecycle = !lifecycle || item.data.lifecycle === lifecycle;
+	const terms = (item.data.terms as Record<string, Array<{ slug: string }>> | undefined)?.technologies ?? [];
+	const matchesTech = !technology || terms.some((term) => term.slug === technology);
+	return matchesLifecycle && matchesTech;
+});
+---
+
+<Base title="The Lab" description="Experiments in progress, released and dormant.">
+	<div class="page wrap">
+		<p class="eyebrow">The Lab</p>
+		<h1>Experiments</h1>
+		<p class="lede">Persistent missions with a lifecycle and a journal.</p>
+
+		<nav class="filters" aria-label="Filter experiments">
+			<a href="/experiments" aria-current={!lifecycle && !technology ? "page" : undefined}>All</a>
+			{
+				lifecycles.map((value) => (
+					<a
+						href={`/experiments?lifecycle=${encodeURIComponent(value)}`}
+						aria-current={lifecycle === value && !technology ? "page" : undefined}
+					>
+						{humanize(value)}
+					</a>
+				))
+			}
+			{
+				[...technologies].map(([slug, label]) => (
+					<a
+						href={`/experiments?tech=${encodeURIComponent(slug)}`}
+						aria-current={technology === slug && !lifecycle ? "page" : undefined}
+					>
+						{label}
+					</a>
+				))
+			}
+		</nav>
+
+		<h2 class="sr-only">Experiment results</h2>
+		{
+			visible.length === 0 ? (
+				<p class="empty">No public experiments match this view yet.</p>
+			) : (
+				<div class="grid">
+					{visible.map((experiment) => <ExperimentCard experiment={experiment} />)}
+				</div>
+			)
+		}
+	</div>
+</Base>

@@ -1,0 +1,54 @@
+---
+import Base from "../../layouts/Base.astro";
+import EntryCard from "../../components/EntryCard.astro";
+import ExperimentCard from "../../components/ExperimentCard.astro";
+import { loadPublicEntries, publicRequestDb } from "../../lib/public-loaders.ts";
+import { sortEntries } from "../../lib/presentation.ts";
+
+const db = publicRequestDb();
+const [experiments, entries] = db
+	? await Promise.all([
+			loadPublicEntries("experiments", db),
+			loadPublicEntries("entries", db),
+		])
+	: [[], []];
+const released = experiments.filter((item) => item.data.lifecycle === "released");
+const releaseNotes = sortEntries(
+	entries.filter((entry) => entry.data.entry_type === "release"),
+	"desc",
+);
+---
+
+<Base title="Releases" description="Experiments that graduated from the lab.">
+	<div class="page wrap">
+		<p class="eyebrow">Out of the Lab</p>
+		<h1>Releases</h1>
+		<p class="lede">Experiments that made it out of the workshop and into the world.</p>
+
+		<section aria-labelledby="released-experiments">
+			<h2 id="released-experiments">Released experiments</h2>
+			{
+				released.length === 0 ? (
+					<p class="empty">No released experiments yet.</p>
+				) : (
+					<div class="grid">
+						{released.map((experiment) => <ExperimentCard experiment={experiment} />)}
+					</div>
+				)
+			}
+		</section>
+
+		<section aria-labelledby="release-notes">
+			<h2 id="release-notes">Release notes</h2>
+			{
+				releaseNotes.length === 0 ? (
+					<p class="empty">No release notes yet.</p>
+				) : (
+					<div class="grid">
+						{releaseNotes.map((entry) => <EntryCard entry={entry} />)}
+					</div>
+				)
+			}
+		</section>
+	</div>
+</Base>
